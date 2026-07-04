@@ -1,0 +1,23 @@
+name: mariadb-podman
+
+services:
+  mariadb:
+    image: docker.io/library/mariadb:11.4
+    container_name: mariadb_server
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ../config/my.cnf:/etc/mysql/conf.d/custom.cnf:Z,ro
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mariadb_data:
